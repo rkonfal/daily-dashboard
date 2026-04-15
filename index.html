@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denní přehled — 13. dubna 2026 | Diamond Plus</title>
+<style>
+  /* Reset & base */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f5f3ff; color: #1e1b4b; min-height: 100vh; display: flex; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px; min-height: 100vh; background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+    color: #c4b5fd; flex-shrink: 0; display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 12px; border-bottom: 1px solid #4c1d95;
+  }
+  .sidebar-logo .brand { font-size: 1.1rem; font-weight: 700; color: #fff; letter-spacing: 0.02em; }
+  .sidebar-logo .sub { font-size: 0.72rem; color: #a78bfa; margin-top: 2px; }
+  .sidebar-section { padding: 18px 0 0; }
+  .sidebar-section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6d28d9; padding: 0 16px 8px; }
+  .sidebar a {
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+    color: #c4b5fd; text-decoration: none; font-size: 0.855rem; border-radius: 0;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar a:hover { background: rgba(139,92,246,0.18); color: #fff; }
+  .sidebar a.active { background: rgba(139,92,246,0.28); color: #fff; border-left: 3px solid #a78bfa; }
+  .sidebar .icon { width: 16px; text-align: center; opacity: 0.8; }
+  .sidebar-footer { margin-top: auto; padding: 16px; font-size: 0.72rem; color: #6d28d9; border-top: 1px solid #4c1d95; }
+
+  /* Main content */
+  .main { flex: 1; padding: 32px 40px; max-width: 1200px; }
+
+  /* Header */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-size: 1.75rem; font-weight: 800; color: #1e1b4b; line-height: 1.2; }
+  .page-header .subtitle { color: #7c3aed; font-size: 0.9rem; margin-top: 4px; }
+  .page-header .data-badge {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 20px;
+    padding: 4px 12px; font-size: 0.78rem; color: #6d28d9; font-weight: 600;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-size: 1rem; font-weight: 700; color: #1e1b4b; margin: 28px 0 14px;
+    display: flex; align-items: center; gap: 8px; padding-bottom: 8px;
+    border-bottom: 2px solid #ede9fe;
+  }
+
+  /* KPI grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 4px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: #fff; border-radius: 12px; padding: 20px 22px;
+    box-shadow: 0 1px 4px rgba(109,40,217,0.08); border: 1px solid #ede9fe;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+  }
+  .kpi-card.warn::before { background: linear-gradient(90deg, #dc2626, #f87171); }
+  .kpi-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 8px; }
+  .kpi-value { font-size: 1.7rem; font-weight: 800; color: #1e1b4b; line-height: 1; }
+  .kpi-value.warn { color: #dc2626; }
+  .kpi-sub { font-size: 0.75rem; color: #9ca3af; margin-top: 6px; }
+
+  /* Chart card */
+  .chart-card {
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(109,40,217,0.08); border: 1px solid #ede9fe;
+  }
+
+  /* Tables */
+  .table-wrap { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(109,40,217,0.08); border: 1px solid #ede9fe; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; }
+  thead tr { background: linear-gradient(90deg, #1e1b4b, #312e81); color: #c4b5fd; }
+  thead th { padding: 11px 14px; text-align: left; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+  tbody tr { border-bottom: 1px solid #f3f4f6; transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #faf5ff; }
+  td { padding: 10px 14px; }
+  td.rank { font-weight: 800; color: #7c3aed; width: 32px; text-align: center; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; color: #374151; }
+  td.rev { color: #1e1b4b; font-weight: 700; }
+  td.prod-code { font-family: monospace; font-size: 0.78rem; color: #6d28d9; white-space: nowrap; }
+  td.prod-name { color: #374151; }
+  td.cust-name { font-weight: 600; color: #1e1b4b; }
+  td.cust-email { color: #6b7280; font-size: 0.8rem; }
+  td.tiande-id { font-family: monospace; font-size: 0.78rem; color: #7c3aed; }
+
+  /* Group cards */
+  .groups-grid { display: grid; gap: 14px; }
+  .group-card {
+    background: #fff; border-radius: 10px; padding: 16px 20px;
+    box-shadow: 0 1px 4px rgba(109,40,217,0.08); border: 1px solid #ede9fe;
+    display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto auto;
+    gap: 4px 16px; align-items: center;
+  }
+  .group-label { font-weight: 700; color: #1e1b4b; grid-column: 1; }
+  .group-count { color: #6b7280; font-size: 0.82rem; grid-column: 2; text-align: right; }
+  .group-rev { font-weight: 800; color: #7c3aed; font-size: 1.1rem; grid-column: 3; text-align: right; white-space: nowrap; }
+  .group-bar-wrap { grid-column: 1 / 3; height: 6px; background: #ede9fe; border-radius: 3px; overflow: hidden; }
+  .group-bar { height: 100%; background: linear-gradient(90deg, #7c3aed, #a78bfa); border-radius: 3px; }
+  .group-pct { grid-column: 3; text-align: right; font-size: 0.78rem; color: #9ca3af; }
+
+  /* Biggest order */
+  .big-order-card {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    border-radius: 14px; padding: 24px 28px; color: #c4b5fd;
+    box-shadow: 0 4px 20px rgba(109,40,217,0.25);
+  }
+  .big-order-card .big-amount { font-size: 2.4rem; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 4px; }
+  .big-order-card .big-meta { font-size: 0.82rem; color: #a78bfa; margin-bottom: 16px; }
+  .big-order-card .big-cust { font-size: 0.9rem; color: #e0d7ff; margin-bottom: 12px; }
+  .big-order-card ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .big-order-card li { font-size: 0.83rem; padding: 8px 12px; background: rgba(255,255,255,0.08); border-radius: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+  .bi-name { color: #e0d7ff; flex: 1; min-width: 200px; }
+  .bi-qty { color: #a78bfa; white-space: nowrap; }
+  .bi-price { color: #fbbf24; font-weight: 700; white-space: nowrap; }
+
+  /* Management comment */
+  .mgmt-card {
+    background: #fff; border-radius: 12px; padding: 22px 26px;
+    border-left: 5px solid #7c3aed; box-shadow: 0 1px 4px rgba(109,40,217,0.08);
+  }
+  .mgmt-card h3 { font-size: 0.9rem; color: #7c3aed; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .mgmt-card p { color: #374151; line-height: 1.65; font-size: 0.9rem; margin-bottom: 8px; }
+  .mgmt-card p:last-child { margin-bottom: 0; }
+
+  /* Divider */
+  .spacer { height: 8px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">&#9671; Diamond Plus</div>
+    <div class="sub">Království TianDe · Admin</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Přehledy</div>
+    <a href="#" class="active">
+      <span class="icon">&#128197;</span> Denní přehled
+    </a>
+    <a href="#">
+      <span class="icon">&#128200;</span> Týdenní přehled
+    </a>
+    <a href="#">
+      <span class="icon">&#128202;</span> Měsíční přehled
+    </a>
+    <a href="#">
+      <span class="icon">&#127775;</span> Roční přehled
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Objednávky</div>
+    <a href="#">
+      <span class="icon">&#128230;</span> Všechny objednávky
+    </a>
+    <a href="#">
+      <span class="icon">&#9989;</span> Dokončené
+    </a>
+    <a href="#">
+      <span class="icon">&#9997;</span> Čekající
+    </a>
+    <a href="#">
+      <span class="icon">&#10060;</span> Stornované
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Zákazníci</div>
+    <a href="#">
+      <span class="icon">&#128101;</span> Zákazníci
+    </a>
+    <a href="#">
+      <span class="icon">&#129351;</span> Top zákazníci
+    </a>
+    <a href="#">
+      <span class="icon">&#127970;</span> Skupiny
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Produkty</div>
+    <a href="#">
+      <span class="icon">&#128722;</span> Katalog produktů
+    </a>
+    <a href="#">
+      <span class="icon">&#128293;</span> Bestsellery
+    </a>
+    <a href="#">
+      <span class="icon">&#128209;</span> Skladové zásoby
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Systém</div>
+    <a href="#">
+      <span class="icon">&#9881;</span> Nastavení
+    </a>
+    <a href="#">
+      <span class="icon">&#128268;</span> API & Integrace
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    Generováno 2026-04-13<br>
+    Data: WPJ Shop API
+  </div>
+</nav>
+
+<!-- Main content -->
+<main class="main">
+  <div class="page-header">
+    <h1>&#128197; Denní přehled &mdash; 13. dubna 2026</h1>
+    <div class="subtitle">Diamond Plus &middot; Království TianDe &middot; Výsledky včerejšího dne</div>
+    <div class="data-badge">
+      &#10004; Reálná data z WPJ API &nbsp;&middot;&nbsp; 711 objednávek celkem
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="section-title">&#128200; Klíčové ukazatele</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Celkový obrat</div>
+      <div class="kpi-value">1 149 288 Kč</div>
+      <div class="kpi-sub">bez stornovaných objednávek</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Počet objednávek</div>
+      <div class="kpi-value">708</div>
+      <div class="kpi-sub">aktivní objednávky</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Průměrná objednávka</div>
+      <div class="kpi-value">1 623 Kč</div>
+      <div class="kpi-sub">průměrná hodnota objednávky</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">Stornované objednávky</div>
+      <div class="kpi-value warn">3</div>
+      <div class="kpi-sub">stornováno za den</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unikatní zákazníci</div>
+      <div class="kpi-value">693</div>
+      <div class="kpi-sub">různých zákazníků</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Největší objednávka</div>
+      <div class="kpi-value">6 804 Kč</div>
+      <div class="kpi-sub">nejvyšší hodnota dne</div>
+    </div>
+  </div>
+
+  <!-- Orders by hour -->
+  <div class="section-title">&#128336; Objednávky po hodinách</div>
+  <div class="chart-card">
+    <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:220px">
+  <line x1="36" y1="143.0" x2="880" y2="143.0" stroke="#e5e7eb" stroke-width="1"/><text x="32" y="147.0" text-anchor="end" font-size="10" fill="#9ca3af">28</text><line x1="36" y1="102.0" x2="880" y2="102.0" stroke="#e5e7eb" stroke-width="1"/><text x="32" y="106.0" text-anchor="end" font-size="10" fill="#9ca3af">57</text><line x1="36" y1="61.0" x2="880" y2="61.0" stroke="#e5e7eb" stroke-width="1"/><text x="32" y="65.0" text-anchor="end" font-size="10" fill="#9ca3af">86</text><line x1="36" y1="20.0" x2="880" y2="20.0" stroke="#e5e7eb" stroke-width="1"/><text x="32" y="24.0" text-anchor="end" font-size="10" fill="#9ca3af">114</text>
+  <rect x="37.0" y="178.2" width="33.2" height="5.8" fill="#a78bfa" rx="3"><title>0:00 — 4 obj.</title></rect><text x="53.6" y="174.2" text-anchor="middle" font-size="10" fill="#7c3aed">4</text><rect x="72.2" y="184.0" width="33.2" height="0.0" fill="#a78bfa" rx="3"><title>1:00 — 0 obj.</title></rect><rect x="107.3" y="182.6" width="33.2" height="1.4" fill="#a78bfa" rx="3"><title>2:00 — 1 obj.</title></rect><text x="123.9" y="178.6" text-anchor="middle" font-size="10" fill="#7c3aed">1</text><rect x="142.5" y="184.0" width="33.2" height="0.0" fill="#a78bfa" rx="3"><title>3:00 — 0 obj.</title></rect><rect x="177.7" y="182.6" width="33.2" height="1.4" fill="#a78bfa" rx="3"><title>4:00 — 1 obj.</title></rect><text x="194.2" y="178.6" text-anchor="middle" font-size="10" fill="#7c3aed">1</text><rect x="212.8" y="178.2" width="33.2" height="5.8" fill="#a78bfa" rx="3"><title>5:00 — 4 obj.</title></rect><text x="229.4" y="174.2" text-anchor="middle" font-size="10" fill="#7c3aed">4</text><rect x="248.0" y="176.8" width="33.2" height="7.2" fill="#a78bfa" rx="3"><title>6:00 — 5 obj.</title></rect><text x="264.6" y="172.8" text-anchor="middle" font-size="10" fill="#7c3aed">5</text><rect x="283.2" y="169.6" width="33.2" height="14.4" fill="#a78bfa" rx="3"><title>7:00 — 10 obj.</title></rect><text x="299.7" y="165.6" text-anchor="middle" font-size="10" fill="#7c3aed">10</text><rect x="318.3" y="148.0" width="33.2" height="36.0" fill="#a78bfa" rx="3"><title>8:00 — 25 obj.</title></rect><text x="334.9" y="144.0" text-anchor="middle" font-size="10" fill="#7c3aed">25</text><rect x="353.5" y="132.2" width="33.2" height="51.8" fill="#a78bfa" rx="3"><title>9:00 — 36 obj.</title></rect><text x="370.1" y="128.2" text-anchor="middle" font-size="10" fill="#7c3aed">36</text><rect x="388.7" y="133.6" width="33.2" height="50.4" fill="#a78bfa" rx="3"><title>10:00 — 35 obj.</title></rect><text x="405.2" y="129.6" text-anchor="middle" font-size="10" fill="#7c3aed">35</text><rect x="423.8" y="136.5" width="33.2" height="47.5" fill="#a78bfa" rx="3"><title>11:00 — 33 obj.</title></rect><text x="440.4" y="132.5" text-anchor="middle" font-size="10" fill="#7c3aed">33</text><rect x="459.0" y="138.0" width="33.2" height="46.0" fill="#a78bfa" rx="3"><title>12:00 — 32 obj.</title></rect><text x="475.6" y="134.0" text-anchor="middle" font-size="10" fill="#7c3aed">32</text><rect x="494.2" y="143.7" width="33.2" height="40.3" fill="#a78bfa" rx="3"><title>13:00 — 28 obj.</title></rect><text x="510.7" y="139.7" text-anchor="middle" font-size="10" fill="#7c3aed">28</text><rect x="529.3" y="152.4" width="33.2" height="31.6" fill="#a78bfa" rx="3"><title>14:00 — 22 obj.</title></rect><text x="545.9" y="148.4" text-anchor="middle" font-size="10" fill="#7c3aed">22</text><rect x="564.5" y="152.4" width="33.2" height="31.6" fill="#a78bfa" rx="3"><title>15:00 — 22 obj.</title></rect><text x="581.1" y="148.4" text-anchor="middle" font-size="10" fill="#7c3aed">22</text><rect x="599.7" y="138.0" width="33.2" height="46.0" fill="#a78bfa" rx="3"><title>16:00 — 32 obj.</title></rect><text x="616.2" y="134.0" text-anchor="middle" font-size="10" fill="#7c3aed">32</text><rect x="634.8" y="142.3" width="33.2" height="41.7" fill="#a78bfa" rx="3"><title>17:00 — 29 obj.</title></rect><text x="651.4" y="138.3" text-anchor="middle" font-size="10" fill="#7c3aed">29</text><rect x="670.0" y="20.0" width="33.2" height="164.0" fill="#7c3aed" rx="3"><title>18:00 — 114 obj.</title></rect><text x="686.6" y="16.0" text-anchor="middle" font-size="10" fill="#7c3aed">114</text><rect x="705.2" y="73.2" width="33.2" height="110.8" fill="#a78bfa" rx="3"><title>19:00 — 77 obj.</title></rect><text x="721.8" y="69.2" text-anchor="middle" font-size="10" fill="#7c3aed">77</text><rect x="740.3" y="70.4" width="33.2" height="113.6" fill="#a78bfa" rx="3"><title>20:00 — 79 obj.</title></rect><text x="756.9" y="66.4" text-anchor="middle" font-size="10" fill="#7c3aed">79</text><rect x="775.5" y="71.8" width="33.2" height="112.2" fill="#a78bfa" rx="3"><title>21:00 — 78 obj.</title></rect><text x="792.1" y="67.8" text-anchor="middle" font-size="10" fill="#7c3aed">78</text><rect x="810.7" y="145.2" width="33.2" height="38.8" fill="#a78bfa" rx="3"><title>22:00 — 27 obj.</title></rect><text x="827.2" y="141.2" text-anchor="middle" font-size="10" fill="#7c3aed">27</text><rect x="845.8" y="163.9" width="33.2" height="20.1" fill="#a78bfa" rx="3"><title>23:00 — 14 obj.</title></rect><text x="862.4" y="159.9" text-anchor="middle" font-size="10" fill="#7c3aed">14</text>
+  <text x="53.6" y="214" text-anchor="middle" font-size="10" fill="#6b7280">0</text><text x="88.7" y="214" text-anchor="middle" font-size="10" fill="#6b7280">1</text><text x="123.9" y="214" text-anchor="middle" font-size="10" fill="#6b7280">2</text><text x="159.1" y="214" text-anchor="middle" font-size="10" fill="#6b7280">3</text><text x="194.2" y="214" text-anchor="middle" font-size="10" fill="#6b7280">4</text><text x="229.4" y="214" text-anchor="middle" font-size="10" fill="#6b7280">5</text><text x="264.6" y="214" text-anchor="middle" font-size="10" fill="#6b7280">6</text><text x="299.7" y="214" text-anchor="middle" font-size="10" fill="#6b7280">7</text><text x="334.9" y="214" text-anchor="middle" font-size="10" fill="#6b7280">8</text><text x="370.1" y="214" text-anchor="middle" font-size="10" fill="#6b7280">9</text><text x="405.2" y="214" text-anchor="middle" font-size="10" fill="#6b7280">10</text><text x="440.4" y="214" text-anchor="middle" font-size="10" fill="#6b7280">11</text><text x="475.6" y="214" text-anchor="middle" font-size="10" fill="#6b7280">12</text><text x="510.7" y="214" text-anchor="middle" font-size="10" fill="#6b7280">13</text><text x="545.9" y="214" text-anchor="middle" font-size="10" fill="#6b7280">14</text><text x="581.1" y="214" text-anchor="middle" font-size="10" fill="#6b7280">15</text><text x="616.2" y="214" text-anchor="middle" font-size="10" fill="#6b7280">16</text><text x="651.4" y="214" text-anchor="middle" font-size="10" fill="#6b7280">17</text><text x="686.6" y="214" text-anchor="middle" font-size="10" fill="#6b7280">18</text><text x="721.8" y="214" text-anchor="middle" font-size="10" fill="#6b7280">19</text><text x="756.9" y="214" text-anchor="middle" font-size="10" fill="#6b7280">20</text><text x="792.1" y="214" text-anchor="middle" font-size="10" fill="#6b7280">21</text><text x="827.2" y="214" text-anchor="middle" font-size="10" fill="#6b7280">22</text><text x="862.4" y="214" text-anchor="middle" font-size="10" fill="#6b7280">23</text>
+</svg>
+    <div style="text-align:center;font-size:0.78rem;color:#9ca3af;margin-top:8px;">hodina (0–23)</div>
+  </div>
+
+  <!-- Top 10 products by revenue -->
+  <div class="section-title">&#128181; Top 10 produktů dle tržeb</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kód</th>
+          <th>Název produktu</th>
+          <th style="text-align:right">Počet kusů</th>
+          <th style="text-align:right">Tržby</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr>
+      <td class="rank">1</td>
+      <td class="prod-code">44402-2</td>
+      <td class="prod-name">Fytogel Slaviton</td>
+      <td class="num">370 ks</td>
+      <td class="num rev">89 036 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">2</td>
+      <td class="prod-code">64404-2</td>
+      <td class="prod-name">Jemný intimní gel</td>
+      <td class="num">212 ks</td>
+      <td class="num rev">49 181 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">3</td>
+      <td class="prod-code">41328</td>
+      <td class="prod-name">Levandulová náplast na nohy</td>
+      <td class="num">222 ks</td>
+      <td class="num rev">42 167 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">4</td>
+      <td class="prod-code">30118</td>
+      <td class="prod-name">Kosmetická fytonáplast Wutong</td>
+      <td class="num">290 ks</td>
+      <td class="num rev">40 250 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">5</td>
+      <td class="prod-code">34401-2</td>
+      <td class="prod-name">Masážní gel Orthophyt</td>
+      <td class="num">122 ks</td>
+      <td class="num rev">32 014 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">6</td>
+      <td class="prod-code">30117</td>
+      <td class="prod-name">Kosmetická fytonáplast Jian Kang</td>
+      <td class="num">204 ks</td>
+      <td class="num rev">30 827 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">7</td>
+      <td class="prod-code">61912</td>
+      <td class="prod-name">Dámské bylinné menstruační vložky Nefritová svěžest. denní super</td>
+      <td class="num">208 ks</td>
+      <td class="num rev">27 722 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">8</td>
+      <td class="prod-code">35412-02</td>
+      <td class="prod-name">Povzbuzující krém pro dokonalá stehna</td>
+      <td class="num">215 ks</td>
+      <td class="num rev">24 926 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">9</td>
+      <td class="prod-code">195429</td>
+      <td class="prod-name">Kolagen s višňovou a granátovou šťávou</td>
+      <td class="num">43 ks</td>
+      <td class="num rev">21 401 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">10</td>
+      <td class="prod-code">12705</td>
+      <td class="prod-name">Zpevňující a liftingová emulze na obličej a krk</td>
+      <td class="num">62 ks</td>
+      <td class="num rev">17 649 Kč</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <!-- Top 10 products by pieces -->
+  <div class="section-title">&#128230; Top 10 produktů dle kusů</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kód</th>
+          <th>Název produktu</th>
+          <th style="text-align:right">Počet kusů</th>
+          <th style="text-align:right">Tržby</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr>
+      <td class="rank">1</td>
+      <td class="prod-code">52902</td>
+      <td class="prod-name">Revitalizační maska na obličej a krk Lingzhi</td>
+      <td class="num rev">435 ks</td>
+      <td class="num">114 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">2</td>
+      <td class="prod-code">44402-2</td>
+      <td class="prod-name">Fytogel Slaviton</td>
+      <td class="num rev">370 ks</td>
+      <td class="num">89 036 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">3</td>
+      <td class="prod-code">30118</td>
+      <td class="prod-name">Kosmetická fytonáplast Wutong</td>
+      <td class="num rev">290 ks</td>
+      <td class="num">40 250 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">4</td>
+      <td class="prod-code">41328</td>
+      <td class="prod-name">Levandulová náplast na nohy</td>
+      <td class="num rev">222 ks</td>
+      <td class="num">42 167 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">5</td>
+      <td class="prod-code">35412-02</td>
+      <td class="prod-name">Povzbuzující krém pro dokonalá stehna</td>
+      <td class="num rev">215 ks</td>
+      <td class="num">24 926 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">6</td>
+      <td class="prod-code">64404-2</td>
+      <td class="prod-name">Jemný intimní gel</td>
+      <td class="num rev">212 ks</td>
+      <td class="num">49 181 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">7</td>
+      <td class="prod-code">61912</td>
+      <td class="prod-name">Dámské bylinné menstruační vložky Nefritová svěžest. denní super</td>
+      <td class="num rev">208 ks</td>
+      <td class="num">27 722 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">8</td>
+      <td class="prod-code">30117</td>
+      <td class="prod-name">Kosmetická fytonáplast Jian Kang</td>
+      <td class="num rev">204 ks</td>
+      <td class="num">30 827 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">9</td>
+      <td class="prod-code">61914</td>
+      <td class="prod-name">Dámské bylinné slipové vložky Nefritová svěžest</td>
+      <td class="num rev">145 ks</td>
+      <td class="num">16 136 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">10</td>
+      <td class="prod-code">61915</td>
+      <td class="prod-name">Dámské bylinné slipové vložky s anionty Nefritová svěžest</td>
+      <td class="num rev">128 ks</td>
+      <td class="num">13 044 Kč</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <!-- Top 10 customers -->
+  <div class="section-title">&#129351; Top 10 zákazníků dle obratu</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Zákazník</th>
+          <th>E-mail</th>
+          <th>TiandeID</th>
+          <th style="text-align:right">Obj.</th>
+          <th style="text-align:right">Celkem</th>
+        </tr>
+      </thead>
+      <tbody>
+    <tr>
+      <td class="rank">1</td>
+      <td class="cust-name">Adam Cechner PRODEJ</td>
+      <td class="cust-email">adamcechner@gmail.com</td>
+      <td class="tiande-id">14181663</td>
+      <td class="num">3</td>
+      <td class="num rev">10 230 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">2</td>
+      <td class="cust-name">Iveta Farmačková</td>
+      <td class="cust-email">info@energieprirody.cz</td>
+      <td class="tiande-id">13868121</td>
+      <td class="num">2</td>
+      <td class="num rev">10 108 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">3</td>
+      <td class="cust-name">Petra Elísková</td>
+      <td class="cust-email">petraeliskova@seznam.cz</td>
+      <td class="tiande-id">13771914</td>
+      <td class="num">1</td>
+      <td class="num rev">6 804 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">4</td>
+      <td class="cust-name">Gabriela Bohuslavova</td>
+      <td class="cust-email">g.bohuslavova@seznam.cz</td>
+      <td class="tiande-id">15362946</td>
+      <td class="num">1</td>
+      <td class="num rev">6 801 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">5</td>
+      <td class="cust-name">Markéta Ambrožová</td>
+      <td class="cust-email">makyna.sweet@seznam.cz</td>
+      <td class="tiande-id">13570089</td>
+      <td class="num">1</td>
+      <td class="num rev">5 658 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">6</td>
+      <td class="cust-name">Neregistrovaný</td>
+      <td class="cust-email">—</td>
+      <td class="tiande-id">—</td>
+      <td class="num">1</td>
+      <td class="num rev">5 579 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">7</td>
+      <td class="cust-name">Pavla Kavinová</td>
+      <td class="cust-email">kavinova.pavla@seznam.cz</td>
+      <td class="tiande-id">13320843</td>
+      <td class="num">1</td>
+      <td class="num rev">5 410 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">8</td>
+      <td class="cust-name">Lenka Koničková</td>
+      <td class="cust-email">Konickoval@seznam.cz</td>
+      <td class="tiande-id">14211827</td>
+      <td class="num">1</td>
+      <td class="num rev">5 398 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">9</td>
+      <td class="cust-name">Gabriela Šestáková</td>
+      <td class="cust-email">gabses@seznam.cz</td>
+      <td class="tiande-id">14195172</td>
+      <td class="num">1</td>
+      <td class="num rev">5 356 Kč</td>
+    </tr>
+    <tr>
+      <td class="rank">10</td>
+      <td class="cust-name">Andrea Staňková</td>
+      <td class="cust-email">andrea-stankova@email.cz</td>
+      <td class="tiande-id">15322275</td>
+      <td class="num">1</td>
+      <td class="num rev">5 322 Kč</td>
+    </tr></tbody>
+    </table>
+  </div>
+
+  <!-- Customer groups -->
+  <div class="section-title">&#127970; Rozdělení dle skupin zákazníků</div>
+  <div class="groups-grid">
+    <div class="group-card">
+      <div class="group-label">Partner / Distributor</div>
+      <div class="group-count">662 obj.</div>
+      <div class="group-rev">1 087 892 Kč</div>
+      <div class="group-bar-wrap"><div class="group-bar" style="width:94.7%"></div></div>
+      <div class="group-pct">94.7 %</div>
+    </div>
+    <div class="group-card">
+      <div class="group-label">Registrovaný zákazník</div>
+      <div class="group-count">27 obj.</div>
+      <div class="group-rev">31 615 Kč</div>
+      <div class="group-bar-wrap"><div class="group-bar" style="width:2.8%"></div></div>
+      <div class="group-pct">2.8 %</div>
+    </div>
+    <div class="group-card">
+      <div class="group-label">Neregistrovaný host</div>
+      <div class="group-count">19 obj.</div>
+      <div class="group-rev">29 781 Kč</div>
+      <div class="group-bar-wrap"><div class="group-bar" style="width:2.6%"></div></div>
+      <div class="group-pct">2.6 %</div>
+    </div></div>
+
+  <div class="spacer"></div>
+
+  <!-- Biggest order -->
+  <div class="section-title">&#127775; Největší objednávka dne</div>
+  <div class="big-order-card">
+    <div class="big-amount">6 804 Kč</div>
+    <div class="big-meta">Objednávka #3600958 &middot; 2026-04-13 00:00 &middot; Status: doručeno</div>
+    <div class="big-cust">
+      &#128100; Petra Elísková
+       &middot; petraeliskova@seznam.cz
+       &middot; TiandeID: 13771914
+    </div>
+    <ul><li><span class="bi-name">Kosmetická fytonáplast Wutong (Počet kusů: 1ks)</span> — <span class="bi-qty">6 ks</span> / <span class="bi-price">720 Kč</span></li><li><span class="bi-name">Kosmetická fytonáplast Jian Kang (Počet kusů: 1ks)</span> — <span class="bi-qty">5 ks</span> / <span class="bi-price">600 Kč</span></li><li><span class="bi-name">Tónovací krém na obličej - světlý</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">164 Kč</span></li><li><span class="bi-name">Tónovací krém z ovčí placenty - tmavý</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">164 Kč</span></li><li><span class="bi-name">Jemný intimní gel</span> — <span class="bi-qty">6 ks</span> / <span class="bi-price">1 500 Kč</span></li><li><span class="bi-name">Šampon s extraktem aloe</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">153 Kč</span></li><li><span class="bi-name">Čisticí zlatá slupovací pleťová maska</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">242 Kč</span></li><li><span class="bi-name">Fytogel Slaviton</span> — <span class="bi-qty">2 ks</span> / <span class="bi-price">564 Kč</span></li><li><span class="bi-name">Tělový deodorant-spray „Přírodní alunit a šalvěj"</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">269 Kč</span></li><li><span class="bi-name">Krém na nohy s hadím tukem</span> — <span class="bi-qty">2 ks</span> / <span class="bi-price">246 Kč</span></li><li><span class="bi-name">Dámské bylinné slipové vložky Nefritová svěžest</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">114 Kč</span></li><li><span class="bi-name">Gel na obličej s projevy akné BioComplex</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">342 Kč</span></li><li><span class="bi-name">Krém na obličej s projevy akné a jizvami</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">269 Kč</span></li><li><span class="bi-name">Čistící gel proti akné a na mastnou pleť</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">224 Kč</span></li><li><span class="bi-name">Krém na ruce s hadím tukem</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">114 Kč</span></li><li><span class="bi-name">Jablečná vláknina a prášek dýně</span> — <span class="bi-qty">3 ks</span> / <span class="bi-price">117 Kč</span></li><li><span class="bi-name">Jemný ženský intimní bylinný extraktový gel</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">250 Kč</span></li><li><span class="bi-name">Fluid na vlasy s arganovým olejem a aminokyselinami</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">348 Kč</span></li><li><span class="bi-name">Kosmetická fytonáplast Wutong Počet kusů: 1ks</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">120 Kč</span></li><li><span class="bi-name">Kosmetická fytonáplast Jian Kang Počet kusů: 1ks</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">120 Kč</span></li><li><span class="bi-name">Kosmetická tělová fytonáplast Zhui Feng Forte</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">84 Kč</span></li><li><span class="bi-name">Zázvorový nápoj (2 ks)</span> — <span class="bi-qty">2 ks</span> / <span class="bi-price">78 Kč</span></li><li><span class="bi-name">Zázvorový nápoj</span> — <span class="bi-qty">1 ks</span> / <span class="bi-price">1 Kč</span></li></ul>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- Management comment -->
+  <div class="section-title">&#128203; Management komentář</div>
+  <div class="mgmt-card">
+    <h3>Denní zhodnocení &mdash; 13. dubna 2026</h3>
+    <p>
+      V pondělí 13. dubna 2026 bylo zaznamenáno celkem <strong>708 aktivních objednávek</strong>
+      s celkovým obratem <strong>1 149 288 Kč</strong>.
+      Průměrná hodnota objednávky činila <strong>1 623 Kč</strong>.
+      Celkem nakoupilo <strong>693 unikátních zákazníků</strong>.
+    </p>
+    <p>
+      Stornování bylo minimální — pouze <strong>3 objednávky</strong> z celkových 711.
+      Největší objednávku dne vytvořil zákazník <strong>Petra Elísková</strong>
+      v hodnotě <strong>6 804 Kč</strong>.
+    </p>
+    <p>
+      Nejprodávanějším produktem dle tržeb byl <strong>Fytogel Slaviton</strong>
+      (89 036 Kč),
+      dle počtu kusů pak <strong>Revitalizační maska na obličej a krk Lingzhi</strong>
+      (435 ks).
+    </p>
+  </div>
+
+</main>
+</body>
+</html>
